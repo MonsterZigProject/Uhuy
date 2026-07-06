@@ -11,16 +11,23 @@ export default async function handler(req, res) {
   try {
 const { method, params = {} } = req.body ?? {};
 const { privateKey, fileData, rpcEndpoint } = params;
+
 if (method === "getArweaveBalance") {
 
-    if (!privateKey) {
-        return res.status(400).json({
-            error: "Missing privateKey"
-        });
-    }
+    if (
+    !privateKey ||
+    !rpcEndpoint ||
+    !rpcEndpoint.trim()
+) {
+    return res.status(400).json({
+        error: "Missing privateKey or rpcEndpoint"
+    });
+}
 
-    const irys = await Uploader(Matic)
-    .withRpc(rpcEndpoint)
+const rpc = rpcEndpoint.trim();
+
+const irys = await Uploader(Matic)
+    .withRpc(rpc)
     .withWallet(privateKey);
 
     const balance = await irys.getBalance();
@@ -30,11 +37,19 @@ if (method === "getArweaveBalance") {
     });
 }
 
-    if (method === 'uploadToArweave') {
-      if (!privateKey || !fileData) {
-        return res.status(400).json({ error: "Missing privateKey or fileData" });
-		
-      }
+    if (method === "uploadToArweave") {
+
+    if (
+    !privateKey ||
+    !fileData ||
+    !rpcEndpoint ||
+    !rpcEndpoint.trim()
+) {
+    return res.status(400).json({
+        error: "Missing privateKey, fileData or rpcEndpoint"
+    });
+}
+
 
       const buffer = Buffer.from(fileData, 'base64');
 
@@ -49,11 +64,19 @@ const contentType = detectedType
     ? detectedType.mime
     : "application/octet-stream";
 
-      const irys = await Uploader(Matic)
+const rpc = rpcEndpoint.trim();
+
+const irys = await Uploader(Matic)
+    .withRpc(rpc)
     .withWallet(privateKey);
 
-      const price =
-    await irys.getPrice(buffer.length);
+      const price = await irys.getPrice(buffer.length);
+
+if (!price) {
+    return res.status(500).json({
+        error: "Failed to retrieve upload price."
+    });
+}
 
 const balance =
     BigInt(await irys.getBalance());
