@@ -10,8 +10,7 @@ export default async function handler(req, res) {
 
   try {
 const { method, params = {} } = req.body ?? {};
-const { privateKey, fileData } = params;
-
+const { privateKey, fileData, rpcEndpoint } = params;
 if (method === "getArweaveBalance") {
 
     if (!privateKey) {
@@ -21,7 +20,8 @@ if (method === "getArweaveBalance") {
     }
 
     const irys = await Uploader(Matic)
-        .withWallet(privateKey);
+    .withRpc(rpcEndpoint)
+    .withWallet(privateKey);
 
     const balance = await irys.getBalance();
 
